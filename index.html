@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>home — personal site</title>
+
+  <!-- Minimal inline JS from metro.js placed in <head> to prevent theme/accent flash -->
+  <script>
+    (function () {
+      'use strict';
+      var root = document.documentElement;
+      var THEME_KEY = 'mt-theme';
+      var ACCENT_KEY = 'mt-accent';
+      var dark = matchMedia('(prefers-color-scheme: dark)');
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+      var accents = {
+        sky:     { light: '#0078d7', dark: '#4aa8f0', onDark: '#000000' },
+        magenta: { light: '#c4006a', dark: '#e84393', onDark: '#000000' },
+        teal:    { light: '#00796b', dark: '#26a69a', onDark: '#000000' },
+        orange:  { light: '#c24a00', dark: '#ff8a3d', onDark: '#000000' },
+        purple:  { light: '#6a00ff', dark: '#a366ff', onDark: '#000000' },
+        green:   { light: '#107c10', dark: '#4caf50', onDark: '#000000' }
+      };
+
+      function isDark() {
+        var t = root.getAttribute('data-mt-theme');
+        return t ? t === 'dark' : dark.matches;
+      }
+
+      function applyAccent(name) {
+        var spec = accents[name] || accents.sky;
+        var modeDark = isDark();
+        root.style.setProperty('--mt-accent', modeDark ? spec.dark : spec.light);
+        root.style.setProperty('--mt-on-accent', modeDark ? spec.onDark : '#ffffff');
+        root.setAttribute('data-mt-accent', name in accents ? name : 'sky');
+
+        var swatches = document.querySelectorAll('[data-mt-accent-btn]');
+        for (var i = 0; i < swatches.length; i++) {
+          var active = swatches[i].getAttribute('data-mt-accent-btn') === (name in accents ? name : 'sky');
+          swatches[i].setAttribute('aria-pressed', String(active));
+        }
+      }
+
+      function syncToggles() {
+        var els = document.querySelectorAll('[data-mt-theme-toggle="label"]');
+        for (var i = 0; i < els.length; i++) {
+          els[i].textContent = isDark() ? 'light mode' : 'dark mode';
+        }
+        applyAccent(root.getAttribute('data-mt-accent') || 'sky');
+      }
+
+      function setTheme(t) {
+        if (t === 'light' || t === 'dark') {
+          root.setAttribute('data-mt-theme', t);
+          try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+        } else {
+          root.removeAttribute('data-mt-theme');
+          try { localStorage.removeItem(THEME_KEY); } catch (e) {}
+        }
+        syncToggles();
+      }
+
+      function toggleTheme() {
+        setTheme(isDark() ? 'light' : 'dark');
+      }
+
+      /* Restore saved theme & accent before first paint */
+      try {
+        var savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          root.setAttribute('data-mt-theme', savedTheme);
+        }
+        var savedAccent = localStorage.getItem(ACCENT_KEY);
+        applyAccent(savedAccent || 'sky');
+      } catch (e) {
+        applyAccent('sky');
+      }
+
+      /* Metro pivot tabs */
+      function activateTab(tab, focus) {
+        var box = tab.closest('[data-mt-tabs]');
+        if (!box) return;
+        var tabs = [].slice.call(box.querySelectorAll('[role="tab"]'));
+        var from = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; });
+        var to = tabs.indexOf(tab);
+
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          var panel = document.getElementById(t.getAttribute('aria-controls'));
+          if (!panel) return;
+          panel.hidden = !on;
+          if (on && !reduce.matches && from !== to && from > -1) {
+            panel.style.setProperty('--dx', (to > from ? 60 : -60) + 'px');
+            panel.classList.remove('mt-pin');
+            void panel.offsetWidth;
+            panel.classList.add('mt-pin');
+          }
+        });
+        if (focus) tab.focus();
+      }
+
+      if (dark.addEventListener) {
+        dark.addEventListener('change', syncToggles);
+      }
+
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+
+        var themeBtn = t.closest('[data-mt-theme-toggle]');
+        if (themeBtn) {
+          toggleTheme();
+          return;
+        }
+
+        var accentBtn = t.closest('[data-mt-accent-btn]');
+        if (accentBtn) {
+          var chosen = accentBtn.getAttribute('data-mt-accent-btn');
+          try { localStorage.setItem(ACCENT_KEY, chosen); } catch (err) {}
+          applyAccent(chosen);
+          return;
+        }
+
+        var tab = t.closest('[data-mt-tabs] [role="tab"]');
+        if (tab) {
+          e.preventDefault();
+          var scrollY = window.scrollY;
+          activateTab(tab, false);
+          window.scrollTo(0, scrollY);
+          return;
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        var tab = e.target.closest && e.target.closest('[data-mt-tabs] [role="tab"]');
+        if (!tab) return;
+        var tabs = [].slice.call(tab.parentNode.querySelectorAll('[role="tab"]'));
+        var i = tabs.indexOf(tab);
+        var n = -1;
+        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') n = 0;
+        else if (e.key === 'End') n = tabs.length - 1;
+        if (n > -1) {
+          e.preventDefault();
+          activateTab(tabs[n], true);
+        }
+      });
+
+      function init() {
+        syncToggles();
+        var tabs = document.querySelectorAll('[data-mt-tabs] [role="tab"]');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].tabIndex = tabs[i].getAttribute('aria-selected') === 'true' ? 0 : -1;
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Stripped-down Metro CSS: tokens, typography, pivot tabs, lists, buttons, and motion -->
+  <style>
+    /* 1. Design tokens */
+    :root {
+      --mt-bg: #ffffff;
+      --mt-fg: #111111;
+      --mt-muted: #595959;
+      --mt-line: #d4d4d4;
+      --mt-field: #ececec;
+      --mt-accent: #0078d7;
+      --mt-on-accent: #ffffff;
+      --mt-magenta: #c4006a;
+      --mt-purple: #6a00ff;
+      --mt-teal: #00796b;
+      --mt-font: "Segoe UI", "Segoe WP", "Open Sans", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --mt-gap: 8px;
+      --mt-ease: cubic-bezier(.1, .9, .2, 1);
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-mt-theme="light"]) {
+        --mt-bg: #141414;
+        --mt-fg: #ffffff;
+        --mt-muted: #9c9c9c;
+        --mt-line: #3a3a3a;
+        --mt-field: #2a2a2a;
+        --mt-accent: #4aa8f0;
+        --mt-on-accent: #000000;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-mt-theme="dark"] {
+      --mt-bg: #141414;
+      --mt-fg: #ffffff;
+      --mt-muted: #9c9c9c;
+      --mt-line: #3a3a3a;
+      --mt-field: #2a2a2a;
+      --mt-accent: #4aa8f0;
+      --mt-on-accent: #000000;
+      color-scheme: dark;
+    }
+
+    :root[data-mt-theme="light"] {
+      --mt-bg: #ffffff;
+      --mt-fg: #111111;
+      --mt-muted: #595959;
+      --mt-line: #d4d4d4;
+      --mt-field: #ececec;
+      --mt-accent: #0078d7;
+      --mt-on-accent: #ffffff;
+      color-scheme: light;
+    }
+
+    /* Color Helpers from metro.css */
+    .mt-c-accent { --mt-c: var(--mt-accent); --mt-on-c: var(--mt-on-accent); }
+    .mt-c-magenta { --mt-c: var(--mt-magenta); --mt-on-c: #fff; }
+    .mt-c-purple { --mt-c: var(--mt-purple); --mt-on-c: #fff; }
+    .mt-c-teal { --mt-c: var(--mt-teal); --mt-on-c: #fff; }
+
+    /* 2. Base */
+    .mt {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--mt-bg);
+      color: var(--mt-fg);
+      font: 15px/1.45 var(--mt-font);
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+      transition: background-color .3s, color .3s;
+    }
+
+    .mt *, .mt *::before, .mt *::after {
+      box-sizing: border-box;
+    }
+
+    :where(.mt) a {
+      color: inherit;
+    }
+
+    .mt :focus-visible {
+      outline: 3px solid var(--mt-fg);
+      outline-offset: 3px;
+    }
+
+    .mt [hidden] {
+      display: none !important;
+    }
+
+    .mt-lower {
+      text-transform: lowercase;
+    }
+
+    .mt-hr {
+      border: 0;
+      border-top: 1px solid var(--mt-line);
+      margin: 0;
+    }
+
+    /* 3. Typography */
+    .mt-display {
+      margin: 0;
+      font-weight: 300;
+      font-size: clamp(46px, 8vw, 76px);
+      line-height: 1.04;
+      letter-spacing: -.03em;
+    }
+
+    .mt-subtitle {
+      margin: 0;
+      font-weight: 300;
+      font-size: clamp(20px, 3vw, 24px);
+      line-height: 1.3;
+      color: var(--mt-muted);
+    }
+
+    .mt-body {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 56ch;
+      color: var(--mt-fg);
+    }
+
+    .mt-caption {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: .06em;
+      color: var(--mt-muted);
+    }
+
+    /* 4. Layout helpers & Tiles / Live Tiles */
+    .mt-container {
+      width: 100%;
+      max-width: 760px;
+      margin-inline: auto;
+      padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+    }
+
+    @media (min-width: 900px) {
+      .mt-container {
+        padding-inline: max(40px, env(safe-area-inset-left, 0px)) max(40px, env(safe-area-inset-right, 0px));
+      }
+    }
+
+    .mt-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--mt-space, 16px);
+    }
+
+    .mt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--mt-space, 12px);
+    }
+
+    .mt-tiles {
+      --mt-u: min(var(--mt-tile-size, 130px), calc((100vw - 32px - (var(--mt-cols, 3) - 1) * var(--mt-gap)) / var(--mt-cols, 3)));
+      display: grid;
+      grid-template-columns: repeat(var(--mt-cols, 3), var(--mt-u));
+      grid-auto-rows: var(--mt-u, 130px);
+      gap: var(--mt-gap);
+      grid-auto-flow: dense;
+    }
+
+    .mt-tile {
+      position: relative;
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      padding: 0;
+      border: 0;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      font: inherit;
+      background: var(--mt-c, var(--mt-gray));
+      color: var(--mt-on-c, #fff);
+      transition: transform .14s ease-out;
+    }
+
+    .mt-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 3px transparent;
+      transition: box-shadow .14s;
+    }
+
+    .mt-tile:hover::after {
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,.45);
+    }
+
+    .mt-tile:active {
+      transform: scale(.97);
+    }
+
+    /* Live tile structure and flip animation */
+    .mt-tile__slide {
+      display: flex;
+      flex-direction: column;
+      height: 200%;
+    }
+
+    .mt-tile__face {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1 1 0;
+      min-height: 0;
+      position: relative;
+      padding: 14px;
+      background: var(--mt-c, var(--mt-gray));
+    }
+
+    .mt-tile__face--back {
+      background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), var(--mt-c, var(--mt-gray));
+    }
+
+    .mt-tile--live .mt-tile__slide {
+      animation: mt-flip 12s cubic-bezier(.65, 0, .25, 1) infinite;
+      animation-delay: calc(var(--mt-i, 0) * 1.4s + 2s);
+    }
+
+    .mt-tile--live:hover .mt-tile__slide,
+    .mt-tile--live:focus-visible .mt-tile__slide {
+      animation-play-state: paused;
+    }
+
+    @keyframes mt-flip {
+      0%, 38% { transform: translateY(0); }
+      46%, 86% { transform: translateY(-50%); }
+      94%, 100% { transform: translateY(0); }
+    }
+
+    /* 5. Pivot tabs */
+    .mt-pivot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 .65em;
+      margin: 0;
+      font-weight: 300;
+      font-size: clamp(28px, 5vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -.015em;
+    }
+
+    .mt-pivot > * {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      text-transform: inherit;
+      color: var(--mt-fg);
+      opacity: .35;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity .15s, color .2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mt-pivot > :hover {
+      opacity: .72;
+    }
+
+    .mt-pivot > [aria-selected="true"] {
+      opacity: 1;
+      color: var(--mt-accent);
+    }
+
+    /* 6. Buttons & accent swatches */
+    .mt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5em;
+      min-width: 100px;
+      min-height: 40px;
+      padding: 6px 20px;
+      margin: 0;
+      border: 2px solid var(--mt-fg);
+      border-radius: 0;
+      background: transparent;
+      color: var(--mt-fg);
+      font: 300 15px/1.2 var(--mt-font);
+      text-transform: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color .15s, color .15s, transform .1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mt-btn:hover {
+      background: color-mix(in srgb, var(--mt-fg) 14%, transparent);
+    }
+
+    .mt-btn:active {
+      background: var(--mt-fg);
+      color: var(--mt-bg);
+      transform: scale(.96);
+    }
+
+    .mt-btn--link {
+      min-width: 0;
+      min-height: 36px;
+      padding: 4px 2px;
+      border: 0;
+      background: none;
+      color: var(--mt-muted);
+      font-size: 14px;
+    }
+
+    .mt-btn--link:hover {
+      background: none;
+      color: var(--mt-fg);
+      text-decoration: underline;
+    }
+
+    .mt-btn--link:active {
+      background: none;
+      color: var(--mt-accent);
+      transform: none;
+    }
+
+    .mt-swatch {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: var(--swatch);
+      cursor: pointer;
+      transition: transform .12s var(--mt-ease), outline-offset .12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mt-swatch:hover {
+      transform: scale(1.15);
+    }
+
+    .mt-swatch[aria-pressed="true"] {
+      outline: 2px solid var(--mt-fg);
+      outline-offset: 2px;
+    }
+
+    /* 7. Lists */
+    .mt-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .mt-list__item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--mt-line);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a.mt-list__item:hover .mt-list__title {
+      color: var(--mt-accent);
+    }
+
+    .mt-list__title {
+      font-size: 21px;
+      font-weight: 300;
+      line-height: 1.2;
+      transition: color .15s;
+    }
+
+    .mt-list__sub {
+      font-size: 14px;
+      color: var(--mt-muted);
+      text-align: right;
+    }
+
+    /* 8. Animations */
+    .mt-anim-slide {
+      animation: mt-slide .5s var(--mt-ease) both;
+      animation-delay: calc(var(--mt-i, 0) * 65ms);
+    }
+
+    .mt-pin {
+      animation: mt-pin .36s var(--mt-ease) backwards;
+    }
+
+    @keyframes mt-slide {
+      from {
+        transform: translateX(140px);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @keyframes mt-pin {
+      from {
+        transform: translateX(var(--dx, 60px));
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mt *, .mt *::before, .mt *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="mt mt-lower">
+
+  <!-- Minimal top utility bar -->
+  <header class="mt-container" style="padding-top: 28px; padding-bottom: 12px;">
+    <div class="mt-row" style="justify-content: space-between;">
+      <span class="mt-caption">index</span>
+
+      <div class="mt-row" style="--mt-space: 16px;">
+        <!-- Accent color swatches -->
+        <div class="mt-row" style="--mt-space: 8px;" role="group" aria-label="accent color">
+          <button type="button" class="mt-swatch" style="--swatch: #0078d7;" data-mt-accent-btn="sky" aria-label="sky accent" aria-pressed="true"></button>
+          <button type="button" class="mt-swatch" style="--swatch: #c4006a;" data-mt-accent-btn="magenta" aria-label="magenta accent" aria-pressed="false"></button>
+          <button type="button" class="mt-swatch" style="--swatch: #00796b;" data-mt-accent-btn="teal" aria-label="teal accent" aria-pressed="false"></button>
+          <button type="button" class="mt-swatch" style="--swatch: #c24a00;" data-mt-accent-btn="orange" aria-label="orange accent" aria-pressed="false"></button>
+          <button type="button" class="mt-swatch" style="--swatch: #6a00ff;" data-mt-accent-btn="purple" aria-label="purple accent" aria-pressed="false"></button>
+          <button type="button" class="mt-swatch" style="--swatch: #107c10;" data-mt-accent-btn="green" aria-label="green accent" aria-pressed="false"></button>
+        </div>
+
+        <!-- Theme toggle -->
+        <button type="button" class="mt-btn mt-btn--link" data-mt-theme-toggle="label">dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main hero & interactive pivot tabs -->
+  <main class="mt-container" style="padding-block: 44px;">
+    <div class="mt-stack" style="--mt-space: 36px;">
+
+      <!-- Hero header -->
+      <section class="mt-stack" style="--mt-space: 10px;">
+        <h1 class="mt-display mt-anim-slide" style="--mt-i: 0;">sshonkk</h1>
+        <p class="mt-subtitle mt-anim-slide" style="--mt-i: 1;">nothing scheduled. nothing shipping.</p>
+      </section>
+
+      <!-- Pivot navigation + panels -->
+      <section data-mt-tabs class="mt-stack mt-anim-slide" style="--mt-i: 2; --mt-space: 22px;">
+        <div class="mt-pivot" role="tablist" aria-label="sections">
+          <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">overview</button>
+          <button type="button" role="tab" id="tab-links" aria-controls="panel-links" aria-selected="false">links</button>
+          <button type="button" role="tab" id="tab-colophon" aria-controls="panel-colophon" aria-selected="false">colophon</button>
+        </div>
+
+        <!-- Panel 1: Overview -->
+        <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="mt-stack" style="--mt-space: 16px;">
+          <p class="mt-body">
+            a personal domain with nothing to pitch. there are no case studies, newsletters, or upcoming launches here—just a static page sitting on an address because the layout looked nice.
+          </p>
+          <p class="mt-body" style="color: var(--mt-muted);">
+            feel free to switch the accent color in the top corner or click through the tabs. that is the entire feature set.
+          </p>
+        </div>
+
+        <!-- Panel 2: Links (Square Live Tiles) -->
+        <div id="panel-links" role="tabpanel" aria-labelledby="tab-links" hidden>
+          <div class="mt-tiles" style="--mt-cols: 3; --mt-tile-size: 140px;">
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="mt-tile mt-tile--live mt-c-accent" style="--mt-i: 0;">
+              <div class="mt-tile__slide">
+                <div class="mt-tile__face">
+                  <span style="font-size: 18px; font-weight: 300;">github</span>
+                  <span style="font-size: 12px; opacity: 0.8;">repo</span>
+                </div>
+                <div class="mt-tile__face mt-tile__face--back">
+                  <span style="font-size: 13px; font-weight: 600;">occasional repositories</span>
+                  <span style="font-size: 12px; opacity: 0.8;">external link</span>
+                </div>
+              </div>
+            </a>
+            <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="mt-tile mt-tile--live mt-c-purple" style="--mt-i: 1;">
+              <div class="mt-tile__slide">
+                <div class="mt-tile__face">
+                  <span style="font-size: 18px; font-weight: 300;">discord</span>
+                  <span style="font-size: 12px; opacity: 0.8;">chat</span>
+                </div>
+                <div class="mt-tile__face mt-tile__face--back">
+                  <span style="font-size: 13px; font-weight: 600;">@sshonkk</span>
+                  <span style="font-size: 12px; opacity: 0.8;">external link</span>
+                </div>
+              </div>
+            </a>
+            <a href="mailto:hello@yourname.tld" class="mt-tile mt-tile--live mt-c-teal" style="--mt-i: 2;">
+              <div class="mt-tile__slide">
+                <div class="mt-tile__face">
+                  <span style="font-size: 18px; font-weight: 300;">email</span>
+                  <span style="font-size: 12px; opacity: 0.8;">contact</span>
+                </div>
+                <div class="mt-tile__face mt-tile__face--back">
+                  <span style="font-size: 13px; font-weight: 600;">sshonkk@hotmail.com</span>
+                  <span style="font-size: 12px; opacity: 0.8;">get in touch</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Panel 3: Colophon -->
+        <div id="panel-colophon" role="tabpanel" aria-labelledby="tab-colophon" hidden>
+          <ul class="mt-list">
+            <li class="mt-list__item">
+              <span class="mt-list__title">typography</span>
+              <span class="mt-list__sub">segoe ui / system-ui</span>
+            </li>
+            <li class="mt-list__item">
+              <span class="mt-list__title">framework</span>
+              <span class="mt-list__sub">none</span>
+            </li>
+            <li class="mt-list__item">
+              <span class="mt-list__title">uptime</span>
+              <span class="mt-list__sub">indefinite</span>
+            </li>
+            <li class="mt-list__item">
+              <span class="mt-list__title">status</span>
+              <span class="mt-list__sub">idle</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Subtle footer -->
+  <footer class="mt-container" style="padding-top: 16px; padding-bottom: 28px;">
+    <div class="mt-stack" style="--mt-space: 16px;">
+      <hr class="mt-hr">
+      <div class="mt-row" style="justify-content: space-between;">
+        <span class="mt-caption">hope you're not hungry because i got no cookies</span>
+        <span class="mt-caption">2026</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

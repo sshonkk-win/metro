@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — page not found</title>
+
+  <!-- Minimal inline JS from metro.js placed in <head> to prevent theme flash -->
+  <script>
+    (function () {
+      'use strict';
+      var root = document.documentElement;
+      var KEY = 'mt-theme';
+      var dark = matchMedia('(prefers-color-scheme: dark)');
+
+      function isDark() {
+        var t = root.getAttribute('data-mt-theme');
+        return t ? t === 'dark' : dark.matches;
+      }
+
+      function syncToggles() {
+        var els = document.querySelectorAll('[data-mt-theme-toggle="label"]');
+        for (var i = 0; i < els.length; i++) {
+          els[i].textContent = isDark() ? 'light mode' : 'dark mode';
+        }
+      }
+
+      function setTheme(t) {
+        if (t === 'light' || t === 'dark') {
+          root.setAttribute('data-mt-theme', t);
+          try { localStorage.setItem(KEY, t); } catch (e) {}
+        } else {
+          root.removeAttribute('data-mt-theme');
+          try { localStorage.removeItem(KEY); } catch (e) {}
+        }
+        syncToggles();
+      }
+
+      function toggleTheme() {
+        setTheme(isDark() ? 'light' : 'dark');
+      }
+
+      // Restore saved theme immediately before first paint
+      try {
+        var saved = localStorage.getItem(KEY);
+        if (saved === 'light' || saved === 'dark') {
+          root.setAttribute('data-mt-theme', saved);
+        }
+      } catch (e) {}
+
+      if (dark.addEventListener) {
+        dark.addEventListener('change', syncToggles);
+      }
+
+      document.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-mt-theme-toggle]')) {
+          toggleTheme();
+        }
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncToggles);
+      } else {
+        syncToggles();
+      }
+    })();
+  </script>
+
+  <!-- Essential Metro CSS tokens, typography, layout, buttons, and slide animation -->
+  <style>
+    /* 1. Design tokens & light/dark mode support */
+    :root {
+      --mt-bg: #ffffff;
+      --mt-fg: #111111;
+      --mt-muted: #595959;
+      --mt-accent: #0078d7;
+      --mt-on-accent: #ffffff;
+      --mt-font: "Segoe UI", "Segoe WP", "Open Sans", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --mt-ease: cubic-bezier(.1, .9, .2, 1);
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-mt-theme="light"]) {
+        --mt-bg: #141414;
+        --mt-fg: #ffffff;
+        --mt-muted: #9c9c9c;
+        --mt-accent: #4aa8f0;
+        --mt-on-accent: #000000;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-mt-theme="dark"] {
+      --mt-bg: #141414;
+      --mt-fg: #ffffff;
+      --mt-muted: #9c9c9c;
+      --mt-accent: #4aa8f0;
+      --mt-on-accent: #000000;
+      color-scheme: dark;
+    }
+
+    :root[data-mt-theme="light"] {
+      --mt-bg: #ffffff;
+      --mt-fg: #111111;
+      --mt-muted: #595959;
+      --mt-accent: #0078d7;
+      --mt-on-accent: #ffffff;
+      color-scheme: light;
+    }
+
+    /* 2. Base styles */
+    .mt {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      background: var(--mt-bg);
+      color: var(--mt-fg);
+      font: 15px/1.45 var(--mt-font);
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+      transition: background-color .3s, color .3s;
+    }
+
+    .mt *, .mt *::before, .mt *::after {
+      box-sizing: border-box;
+    }
+
+    :where(.mt) a {
+      color: inherit;
+    }
+
+    .mt :focus-visible {
+      outline: 3px solid var(--mt-fg);
+      outline-offset: 3px;
+    }
+
+    .mt-lower {
+      text-transform: lowercase;
+    }
+
+    /* 3. Essential Metro typography */
+    .mt-display {
+      margin: 0;
+      font-weight: 300;
+      font-size: clamp(64px, 12vw, 112px);
+      line-height: 1;
+      letter-spacing: -.03em;
+      color: var(--mt-accent);
+    }
+
+    .mt-headline {
+      margin: 0;
+      font-weight: 300;
+      font-size: clamp(32px, 5.5vw, 54px);
+      line-height: 1.12;
+      letter-spacing: -.015em;
+    }
+
+    .mt-body {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 52ch;
+      color: var(--mt-muted);
+    }
+
+    .mt-caption {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: .06em;
+      color: var(--mt-muted);
+    }
+
+    /* 4. Layout helpers */
+    .mt-container {
+      width: 100%;
+      max-width: 760px;
+      margin-inline: auto;
+      padding-block: 48px;
+      padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+    }
+
+    @media (min-width: 900px) {
+      .mt-container {
+        padding-inline: max(40px, env(safe-area-inset-left, 0px)) max(40px, env(safe-area-inset-right, 0px));
+      }
+    }
+
+    .mt-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--mt-space, 16px);
+    }
+
+    .mt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--mt-space, 12px);
+    }
+
+    /* 5. Metro buttons */
+    .mt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5em;
+      min-width: 112px;
+      min-height: 44px;
+      padding: 6px 24px;
+      margin: 0;
+      border: 2px solid var(--mt-fg);
+      border-radius: 0;
+      background: transparent;
+      color: var(--mt-fg);
+      font: 300 17px/1.2 var(--mt-font);
+      text-transform: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color .15s, color .15s, filter .12s, transform .1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mt-btn:hover {
+      background: color-mix(in srgb, var(--mt-fg) 14%, transparent);
+    }
+
+    .mt-btn:active {
+      background: var(--mt-fg);
+      color: var(--mt-bg);
+      transform: scale(.96);
+    }
+
+    .mt-btn--fill {
+      background: var(--mt-accent);
+      border-color: var(--mt-accent);
+      color: var(--mt-on-accent);
+    }
+
+    .mt-btn--fill:hover {
+      background: var(--mt-accent);
+      filter: brightness(1.14);
+    }
+
+    .mt-btn--fill:active {
+      background: var(--mt-accent);
+      color: var(--mt-on-accent);
+      filter: brightness(.82);
+    }
+
+    .mt-btn--link {
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 8px;
+      border: 0;
+      background: none;
+      color: var(--mt-muted);
+      font-size: 15px;
+    }
+
+    .mt-btn--link:hover {
+      background: none;
+      color: var(--mt-fg);
+      text-decoration: underline;
+    }
+
+    .mt-btn--link:active {
+      background: none;
+      color: var(--mt-accent);
+      transform: none;
+    }
+
+    /* 6. Entrance slide animation */
+    .mt-anim-slide {
+      animation: mt-slide .5s var(--mt-ease) both;
+      animation-delay: calc(var(--mt-i, 0) * 65ms);
+    }
+
+    @keyframes mt-slide {
+      from {
+        transform: translateX(160px);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mt *, .mt *::before, .mt *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="mt mt-lower">
+  <main class="mt-container">
+    <div class="mt-stack" style="--mt-space: 20px;">
+      <!-- Caption -->
+      <p class="mt-caption mt-anim-slide" style="--mt-i: 0;">error 404</p>
+
+      <!-- Large Light-Weight Display Number -->
+      <div class="mt-display mt-anim-slide" style="--mt-i: 1;" aria-hidden="true">404</div>
+
+      <!-- Crisp Headline -->
+      <h1 class="mt-headline mt-anim-slide" style="--mt-i: 2;">we couldn't find that page.</h1>
+
+      <!-- Brief Explanation -->
+      <p class="mt-body mt-anim-slide" style="--mt-i: 3;">
+        the link you followed may be broken, or the page might have been moved or removed. check the web address or head back to where you started.
+      </p>
+
+      <!-- Minimalist Action Buttons -->
+      <div class="mt-row mt-anim-slide" style="--mt-i: 4; margin-top: 12px;">
+        <a href="/index.html" class="mt-btn mt-btn--fill">go home</a>
+        <button type="button" class="mt-btn" onclick="history.length > 1 ? history.back() : location.assign('/')">go back</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

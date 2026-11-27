@@ -1,0 +1,364 @@
+/*! metro.css v1.0.0
+ * a windows-phone-style (metro) ui kit. pure css, no build step.
+ * every class starts with "mt-". add class="mt" to <body> (or any wrapper) to turn it on.
+ * optional helpers live in metro.js. full docs: docs.html
+ */
+
+/* ==========================================================================
+   1. design tokens (override any of these in your own css)
+   ========================================================================== */
+:root{
+  --mt-bg:#ffffff; --mt-fg:#111111; --mt-muted:#595959; --mt-line:#d4d4d4; --mt-field:#ececec;
+  --mt-accent:#0078d7; --mt-on-accent:#ffffff;
+
+  --mt-magenta:#c4006a; --mt-purple:#6a00ff; --mt-blue:#0050ef; --mt-green:#107c10;
+  --mt-sky:#0078d7;     --mt-red:#a20025;    --mt-teal:#00796b; --mt-orange:#c24a00;
+  --mt-lime:#a4c400;    --mt-amber:#e3a21a;  --mt-steel:#647687; --mt-gray:#555555;
+
+  --mt-font:"Segoe UI","Segoe WP","Open Sans",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mt-gap:8px;                                  /* space between tiles */
+  --mt-ease:cubic-bezier(.1,.9,.2,1);
+  color-scheme:light;
+}
+/* dark: follows the system unless data-mt-theme="light" is set */
+@media (prefers-color-scheme:dark){
+  :root:not([data-mt-theme="light"]){
+    --mt-bg:#141414; --mt-fg:#ffffff; --mt-muted:#9c9c9c; --mt-line:#3a3a3a; --mt-field:#2a2a2a;
+    --mt-accent:#4aa8f0; --mt-on-accent:#000000; color-scheme:dark;
+  }
+}
+:root[data-mt-theme="dark"], .mt-theme-dark{
+  --mt-bg:#141414; --mt-fg:#ffffff; --mt-muted:#9c9c9c; --mt-line:#3a3a3a; --mt-field:#2a2a2a;
+  --mt-accent:#4aa8f0; --mt-on-accent:#000000; color-scheme:dark;
+}
+:root[data-mt-theme="light"], .mt-theme-light{
+  --mt-bg:#ffffff; --mt-fg:#111111; --mt-muted:#595959; --mt-line:#d4d4d4; --mt-field:#ececec;
+  --mt-accent:#0078d7; --mt-on-accent:#ffffff; color-scheme:light;
+}
+.mt-theme-dark,.mt-theme-light{background:var(--mt-bg);color:var(--mt-fg)}
+
+/* color helpers: set --mt-c (the "item color") and --mt-on-c (text on that color).
+   tiles, filled buttons, bars, alerts, checkboxes... all read these two variables. */
+.mt-c-accent {--mt-c:var(--mt-accent); --mt-on-c:var(--mt-on-accent)}
+.mt-c-magenta{--mt-c:var(--mt-magenta);--mt-on-c:#fff}
+.mt-c-purple {--mt-c:var(--mt-purple); --mt-on-c:#fff}
+.mt-c-blue   {--mt-c:var(--mt-blue);   --mt-on-c:#fff}
+.mt-c-green  {--mt-c:var(--mt-green);  --mt-on-c:#fff}
+.mt-c-sky    {--mt-c:var(--mt-sky);    --mt-on-c:#fff}
+.mt-c-red    {--mt-c:var(--mt-red);    --mt-on-c:#fff}
+.mt-c-teal   {--mt-c:var(--mt-teal);   --mt-on-c:#fff}
+.mt-c-orange {--mt-c:var(--mt-orange); --mt-on-c:#fff}
+.mt-c-steel  {--mt-c:var(--mt-steel);  --mt-on-c:#fff}
+.mt-c-gray   {--mt-c:var(--mt-gray);   --mt-on-c:#fff}
+.mt-c-lime   {--mt-c:var(--mt-lime);   --mt-on-c:#000}
+.mt-c-amber  {--mt-c:var(--mt-amber);  --mt-on-c:#000}
+.mt-text-c{color:var(--mt-c,var(--mt-accent))}
+
+/* ==========================================================================
+   2. base (only applies inside .mt, so it never touches the rest of your site)
+   ========================================================================== */
+.mt{margin:0;background:var(--mt-bg);color:var(--mt-fg);font:15px/1.45 var(--mt-font);
+  -webkit-text-size-adjust:100%;transition:background-color .3s,color .3s}
+.mt *,.mt *::before,.mt *::after{box-sizing:border-box}
+:where(.mt) a{color:inherit}
+.mt :focus-visible{outline:3px solid var(--mt-fg);outline-offset:3px}
+.mt [hidden]{display:none!important}
+.mt-lower{text-transform:lowercase}
+.mt-lower :where(input,textarea,select,option,code,pre,kbd,samp){text-transform:none}
+.mt-sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.mt-hr{border:0;border-top:1px solid var(--mt-line);margin:24px 0}
+
+/* typography */
+.mt-display {margin:0;font-weight:300;font-size:clamp(42px,6vw,70px);line-height:1;letter-spacing:-.03em}
+.mt-headline{margin:0;font-weight:300;font-size:clamp(34px,6vw,60px);line-height:1.12;letter-spacing:-.015em}
+.mt-title   {margin:0;font-weight:300;font-size:30px;line-height:1.1;letter-spacing:-.01em}
+.mt-subtitle{margin:0;font-weight:300;font-size:22px;line-height:1.3;color:var(--mt-muted)}
+.mt-body    {margin:0;font-size:16px;line-height:1.6;max-width:62ch}
+.mt-caption {margin:0;font-size:13px;letter-spacing:.06em;color:var(--mt-muted)}
+.mt-muted   {color:var(--mt-muted)}
+
+/* layout helpers */
+.mt-container{width:100%;max-width:var(--mt-max,none);margin-inline:auto;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:900px){.mt-container{padding-inline:max(40px,env(safe-area-inset-left,0px)) max(40px,env(safe-area-inset-right,0px))}}
+.mt-container--narrow{--mt-max:760px}
+.mt-stack{display:flex;flex-direction:column;gap:var(--mt-space,16px)}
+.mt-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mt-space,12px)}
+.mt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--mt-min,240px),1fr));gap:var(--mt-space,24px)}
+
+/* ==========================================================================
+   3. panorama + groups (sideways-scrolling sections, stacked on phones)
+   ========================================================================== */
+.mt-group,.mt-tiles{
+  --mt-u:min(var(--mt-tile-size,120px),calc((100vw - 32px - (var(--mt-cols,4) - 1) * var(--mt-gap)) / var(--mt-cols,4)));
+}
+.mt-panorama{display:flex;flex-direction:column;gap:36px;padding-bottom:20px}
+.mt-group{--mt-cols:4;flex:none;max-width:100%;
+  width:calc(var(--mt-cols) * var(--mt-u) + (var(--mt-cols) - 1) * var(--mt-gap))}
+.mt-group--6{--mt-cols:6}
+.mt-group--2{--mt-cols:2}
+.mt-group__title{width:max-content;max-width:100%;will-change:transform;margin:0 0 12px;height:28px;
+  font-size:22px;font-weight:300;line-height:28px;color:var(--mt-muted)}
+@media (min-width:900px){
+  .mt-panorama{flex-direction:row;align-items:flex-start;gap:52px;overflow-x:auto;overflow-y:hidden;padding:6px 80px 22px 0;scrollbar-width:thin}
+}
+
+/* ==========================================================================
+   4. tiles
+   ========================================================================== */
+.mt-tiles{display:grid;grid-template-columns:repeat(var(--mt-cols,4),var(--mt-u));
+  grid-auto-rows:var(--mt-u,120px);gap:var(--mt-gap);grid-auto-flow:dense}
+.mt-tile{position:relative;display:block;min-width:0;overflow:hidden;padding:0;border:0;text-align:left;
+  text-decoration:none;cursor:pointer;font:inherit;
+  background:var(--mt-c,var(--mt-gray));color:var(--mt-on-c,#fff);
+  transition:transform .14s ease-out}
+.mt-tile::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px transparent;transition:box-shadow .14s}
+.mt-tile:hover::after{box-shadow:inset 0 0 0 3px rgba(255,255,255,.45)}
+.mt-tile:active{transform:scale(.97)}
+.mt-tile--static{cursor:default}
+.mt-tile--static:hover::after{box-shadow:none}
+.mt-tile--static:active{transform:none}
+/* sizes (inside .mt-tiles). default is 1x1 */
+.mt-tile--half  {grid-column:span 2}                      /* 2 x 1 */
+.mt-tile--strip {grid-column:span 4}                      /* 4 x 1 */
+.mt-tile--medium{grid-column:span 2;grid-row:span 2}      /* 2 x 2 */
+.mt-tile--wide  {grid-column:span 4;grid-row:span 2}      /* 4 x 2 */
+.mt-tile--large {grid-column:span 4;grid-row:span 4}      /* 4 x 4 */
+/* standalone tile (outside .mt-tiles): give it a size */
+.mt-tile--square{width:var(--mt-u,120px);height:var(--mt-u,120px)}
+
+.mt-tile__glyph{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);white-space:nowrap;
+  font-size:calc(var(--mt-u,120px) * .78);font-weight:300;letter-spacing:-.04em;line-height:1}
+.mt-tile--medium .mt-tile__glyph{font-size:calc(var(--mt-u,120px) * 1.2)}
+.mt-tile__name{position:absolute;left:10px;right:10px;bottom:7px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-tile__text{position:absolute;left:12px;right:12px;top:10px;bottom:30px;overflow:hidden;font-size:14px;line-height:1.35}
+.mt-tile__count{position:absolute;right:10px;top:6px;font-size:26px;font-weight:300;line-height:1}
+.mt-tile__icon{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  width:calc(var(--mt-u,120px) * .5);height:calc(var(--mt-u,120px) * .5)}
+.mt-tile__icon svg{display:block;width:100%;height:100%}
+/* wide row layout: glyph on the left, info on the right */
+.mt-tile--row{display:flex;align-items:center;gap:18px;padding:14px 18px}
+.mt-tile--row .mt-tile__glyph{position:static;transform:none;flex:none;font-size:calc(var(--mt-u,120px) * 1.3)}
+.mt-tile__info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mt-tile__info b{font-weight:300;font-size:clamp(22px,2.4vw,30px);line-height:1.05}
+.mt-tile__info span{font-size:14px;line-height:1.35}
+
+/* live tile: two faces that flip over time */
+.mt-tile__slide{display:flex;flex-direction:column;height:200%}
+.mt-tile__face{display:block;flex:1 1 0;min-height:0;position:relative;background:var(--mt-c,var(--mt-gray))}
+.mt-tile__face--back{background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)),var(--mt-c,var(--mt-gray))}
+.mt-tile--live .mt-tile__slide{animation:mt-flip 12s cubic-bezier(.65,0,.25,1) infinite;animation-delay:calc(var(--mt-i,0) * 1.4s + 2s)}
+.mt-tile--live:hover .mt-tile__slide,.mt-tile--live:focus-visible .mt-tile__slide{animation-play-state:paused}
+@keyframes mt-flip{0%,38%{transform:translateY(0)}46%,86%{transform:translateY(-50%)}94%,100%{transform:translateY(0)}}
+
+/* ==========================================================================
+   5. pivot (big sliding page titles / tabs)
+   ========================================================================== */
+.mt-pivot{display:flex;flex-wrap:wrap;gap:0 .55em;margin:6px 0 14px;
+  font-weight:300;font-size:clamp(36px,7vw,60px);line-height:1.12;letter-spacing:-.015em}
+.mt-pivot>*{background:none;border:0;padding:0;font:inherit;text-transform:inherit;color:var(--mt-fg);
+  opacity:.35;text-decoration:none;cursor:pointer;transition:opacity .15s}
+.mt-pivot>:hover{opacity:.7}
+.mt-pivot>[aria-current]:not([aria-current="false"]),.mt-pivot>[aria-selected="true"],.mt-pivot>.is-active{opacity:1}
+.mt-pivot--sub{font-size:clamp(26px,4.4vw,34px);margin:6px 0 18px}
+
+/* ==========================================================================
+   6. buttons
+   ========================================================================== */
+.mt-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  min-width:100px;min-height:44px;padding:6px 22px;margin:0;
+  border:2px solid var(--mt-fg);border-radius:0;background:transparent;color:var(--mt-fg);
+  font:300 17px/1.2 var(--mt-font);text-transform:inherit;text-decoration:none;cursor:pointer;
+  transition:background-color .15s,color .15s,filter .12s,transform .1s;-webkit-tap-highlight-color:transparent}
+.mt-btn:hover{background:color-mix(in srgb,var(--mt-fg) 14%,transparent)}
+.mt-btn:active{background:var(--mt-fg);color:var(--mt-bg);transform:scale(.96)}
+.mt-btn svg{width:1.2em;height:1.2em;flex:none}
+/* filled: uses the accent, or any .mt-c-* color */
+.mt-btn--fill{background:var(--mt-c,var(--mt-accent));border-color:var(--mt-c,var(--mt-accent));color:var(--mt-on-c,var(--mt-on-accent))}
+.mt-btn--fill:hover{background:var(--mt-c,var(--mt-accent));filter:brightness(1.14)}
+.mt-btn--fill:active{background:var(--mt-c,var(--mt-accent));color:var(--mt-on-c,var(--mt-on-accent));filter:brightness(.82)}
+/* flat: no border, looks like text until pressed */
+.mt-btn--flat{border-color:transparent;background:var(--mt-field)}
+.mt-btn--flat:hover{background:color-mix(in srgb,var(--mt-fg) 18%,var(--mt-field))}
+.mt-btn--link{min-width:0;min-height:0;padding:0;border:0;background:none;color:var(--mt-accent)}
+.mt-btn--link:hover{background:none;text-decoration:underline}
+.mt-btn--link:active{background:none;color:var(--mt-fg);transform:none}
+/* sizes + shapes */
+.mt-btn--sm{min-width:0;min-height:32px;padding:3px 14px;font-size:14px}
+.mt-btn--lg{min-height:56px;padding:8px 32px;font-size:21px}
+.mt-btn--block{display:flex;width:100%}
+.mt-btn--round{min-width:0;width:44px;height:44px;padding:0;border-radius:50%}
+.mt-btn--round.mt-btn--lg{width:56px;height:56px}
+.mt-btn--round.mt-btn--sm{width:32px;height:32px}
+.mt-btn:disabled,.mt-btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.mt-btn-group{display:inline-flex;flex-wrap:wrap;gap:8px}
+/* big call-to-action with a small caption underneath */
+.mt-btn--stack{flex-direction:column;gap:0;align-items:flex-start;padding:12px 28px 11px;font-size:21px}
+.mt-btn--stack small{font-size:12px;opacity:.9;letter-spacing:.03em}
+
+/* ==========================================================================
+   7. forms
+   ========================================================================== */
+.mt-field{display:flex;flex-direction:column;gap:6px;margin:0}
+.mt-label{font-size:13px;letter-spacing:.05em;color:var(--mt-muted)}
+.mt-help{font-size:13px;color:var(--mt-muted)}
+.mt-error{font-size:13px;color:var(--mt-red)}
+@media (prefers-color-scheme:dark){:root:not([data-mt-theme="light"]) .mt-error{color:#ff6b86}}
+:root[data-mt-theme="dark"] .mt-error,.mt-theme-dark .mt-error{color:#ff6b86}
+
+.mt-input,.mt-textarea,.mt-select{display:block;width:100%;min-height:44px;margin:0;padding:8px 14px;
+  border:2px solid transparent;border-radius:0;background:var(--mt-field);color:var(--mt-fg);
+  font:300 18px/1.3 var(--mt-font);text-transform:none;
+  transition:border-color .15s,background-color .15s}
+.mt-input::placeholder,.mt-textarea::placeholder{color:var(--mt-muted);opacity:1}
+.mt-input:hover,.mt-textarea:hover,.mt-select:hover{border-color:var(--mt-line)}
+.mt-input:focus,.mt-textarea:focus,.mt-select:focus{outline:none;border-color:var(--mt-accent)}
+.mt-input:disabled,.mt-textarea:disabled,.mt-select:disabled{opacity:.45;cursor:not-allowed}
+.mt-input--lg{min-height:56px;font-size:24px;padding-inline:16px}
+.mt-input--outline,.mt-textarea--outline,.mt-select--outline{background:transparent;border-color:var(--mt-fg)}
+.mt-input--outline:focus,.mt-textarea--outline:focus,.mt-select--outline:focus{background:var(--mt-bg);border-color:var(--mt-accent)}
+.mt-input[aria-invalid="true"],.mt-textarea[aria-invalid="true"],.mt-select[aria-invalid="true"],.is-invalid{border-color:var(--mt-red)}
+.mt-textarea{min-height:120px;resize:vertical}
+.mt-select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.mt-select--outline{background-color:transparent}
+/* input with a button attached (e.g. search) */
+.mt-input-group{display:flex}
+.mt-input-group .mt-input{flex:1;min-width:0}
+.mt-input-group .mt-btn{flex:none;min-width:44px;padding-inline:12px;margin-left:-2px;min-height:44px}
+
+/* checkbox + radio: <label class="mt-check"><input type="checkbox"><span>text</span></label> */
+.mt-check{display:inline-flex;align-items:center;gap:12px;cursor:pointer;font-size:16px;min-height:32px}
+.mt-check input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:26px;height:26px;display:grid;place-content:center;
+  border:2px solid var(--mt-fg);border-radius:0;background:transparent;cursor:pointer;transition:background-color .12s,border-color .12s}
+.mt-check input::before{content:"";width:14px;height:14px;background:var(--mt-on-c,var(--mt-on-accent));transform:scale(0);transition:transform .12s;
+  clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%)}
+.mt-check input:checked{background:var(--mt-c,var(--mt-accent));border-color:var(--mt-c,var(--mt-accent))}
+.mt-check input:checked::before{transform:scale(1)}
+.mt-check input[type="radio"]{border-radius:50%}
+.mt-check input[type="radio"]::before{clip-path:none;border-radius:50%;width:12px;height:12px;background:var(--mt-c,var(--mt-accent))}
+.mt-check input[type="radio"]:checked{background:transparent;border-color:var(--mt-c,var(--mt-accent))}
+.mt-check input:active{transform:scale(.9)}
+.mt-check input:disabled,.mt-check input:disabled+span{opacity:.4;cursor:not-allowed}
+
+/* toggle switch: <label class="mt-toggle"><input type="checkbox"><span class="mt-toggle__text"></span></label>
+   change the words with style="--mt-on-text:'yes';--mt-off-text:'no'" */
+.mt-toggle{display:inline-flex;align-items:center;gap:14px;cursor:pointer;font-size:16px;min-height:32px}
+.mt-toggle input{appearance:none;-webkit-appearance:none;position:relative;flex:none;margin:0;width:56px;height:26px;
+  border:2px solid var(--mt-fg);border-radius:0;background:transparent;cursor:pointer;transition:background-color .15s,border-color .15s}
+.mt-toggle input::before{content:"";position:absolute;top:2px;left:2px;width:10px;height:calc(100% - 4px);
+  background:var(--mt-fg);transition:left .18s var(--mt-ease),background-color .15s}
+.mt-toggle input:checked{background:var(--mt-c,var(--mt-accent));border-color:var(--mt-c,var(--mt-accent))}
+.mt-toggle input:checked::before{left:calc(100% - 12px);background:var(--mt-on-c,var(--mt-on-accent))}
+.mt-toggle input:active::before{width:16px}
+.mt-toggle input:disabled,.mt-toggle input:disabled~*{opacity:.4;cursor:not-allowed}
+.mt-toggle__text::before{content:var(--mt-off-text,"off")}
+.mt-toggle input:checked~.mt-toggle__text::before{content:var(--mt-on-text,"on")}
+
+/* range slider. metro.js fills the left part automatically (--mt-fill); without js it stays a plain track */
+.mt-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;--mt-fill:0%}
+.mt-range::-webkit-slider-runnable-track{height:6px;background:linear-gradient(var(--mt-c,var(--mt-accent)) 0 0) 0 0/var(--mt-fill) 100% no-repeat,var(--mt-line)}
+.mt-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:28px;margin-top:-11px;border:0;border-radius:0;background:var(--mt-fg)}
+.mt-range::-moz-range-track{height:6px;background:var(--mt-line)}
+.mt-range::-moz-range-progress{height:6px;background:var(--mt-c,var(--mt-accent))}
+.mt-range::-moz-range-thumb{width:14px;height:28px;border:0;border-radius:0;background:var(--mt-fg)}
+.mt-range:active::-webkit-slider-thumb{background:var(--mt-c,var(--mt-accent))}
+.mt-range:active::-moz-range-thumb{background:var(--mt-c,var(--mt-accent))}
+.mt-range:disabled{opacity:.4;cursor:not-allowed}
+
+/* ==========================================================================
+   8. progress + loading
+   ========================================================================== */
+/* determinate bar: <div class="mt-progress" style="--mt-value:60" role="progressbar" aria-valuenow="60"><div class="mt-progress__bar"></div></div> */
+.mt-progress{position:relative;width:100%;height:6px;background:var(--mt-line);overflow:hidden}
+.mt-progress__bar{height:100%;width:calc(var(--mt-value,0) * 1%);background:var(--mt-c,var(--mt-accent));transition:width .4s var(--mt-ease)}
+.mt-progress--thick{height:18px}
+/* indeterminate: five little squares racing across: <div class="mt-dots"><i></i><i></i><i></i><i></i><i></i></div> */
+.mt-dots{position:relative;width:100%;height:6px;overflow:hidden}
+.mt-dots>i{position:absolute;top:0;left:0;width:6px;height:6px;background:var(--mt-c,var(--mt-accent));opacity:0;animation:mt-dots 3.2s infinite linear}
+.mt-dots>i:nth-child(2){animation-delay:.2s}.mt-dots>i:nth-child(3){animation-delay:.4s}
+.mt-dots>i:nth-child(4){animation-delay:.6s}.mt-dots>i:nth-child(5){animation-delay:.8s}
+@keyframes mt-dots{0%{left:-2%;opacity:0}4%{opacity:1}38%{left:38%;animation-timing-function:linear}62%{left:62%}96%{opacity:1}100%{left:102%;opacity:0}}
+/* ring: <div class="mt-ring"><i></i><i></i><i></i><i></i><i></i></div> */
+.mt-ring{position:relative;width:var(--mt-ring,40px);height:var(--mt-ring,40px)}
+.mt-ring>i{position:absolute;inset:0;opacity:0;transform:rotate(225deg);animation:mt-orbit 3.6s infinite}
+.mt-ring>i::before{content:"";position:absolute;left:50%;top:0;width:calc(var(--mt-ring,40px) * .16);height:calc(var(--mt-ring,40px) * .16);
+  margin-left:calc(var(--mt-ring,40px) * -.08);border-radius:50%;background:var(--mt-c,var(--mt-accent))}
+.mt-ring>i:nth-child(2){animation-delay:.2s}.mt-ring>i:nth-child(3){animation-delay:.4s}
+.mt-ring>i:nth-child(4){animation-delay:.6s}.mt-ring>i:nth-child(5){animation-delay:.8s}
+.mt-ring--sm{--mt-ring:24px}.mt-ring--lg{--mt-ring:64px}
+@keyframes mt-orbit{
+  0%{transform:rotate(225deg);opacity:1;animation-timing-function:ease-out}
+  7%{transform:rotate(345deg);animation-timing-function:linear}
+  30%{transform:rotate(455deg);animation-timing-function:ease-in-out}
+  39%{transform:rotate(690deg);animation-timing-function:linear}
+  70%{transform:rotate(815deg);opacity:1;animation-timing-function:ease-out}
+  75%{transform:rotate(945deg);animation-timing-function:ease-out}
+  76%{transform:rotate(945deg);opacity:0}
+  100%{transform:rotate(945deg);opacity:0}}
+
+/* ==========================================================================
+   9. feedback: chips, alerts, dialogs
+   ========================================================================== */
+.mt-chip{display:inline-block;margin:0 6px 6px 0;padding:5px 12px;background:var(--mt-field);font-size:13px;transition:background-color .15s}
+.mt-chip--fill{background:var(--mt-c,var(--mt-accent));color:var(--mt-on-c,var(--mt-on-accent))}
+a.mt-chip{text-decoration:none}a.mt-chip:hover{background:color-mix(in srgb,var(--mt-fg) 18%,var(--mt-field))}
+
+.mt-alert{padding:14px 18px 14px 22px;background:var(--mt-field);border-left:6px solid var(--mt-c,var(--mt-accent))}
+.mt-alert__title{display:block;margin:0 0 2px;font-size:20px;font-weight:300}
+.mt-alert p{margin:0}
+
+/* message dialog (native <dialog>): a full-width band across the screen */
+.mt-dialog{width:100%;max-width:none;margin-block:auto;margin-inline:0;border:0;border-radius:0;
+  padding:28px max(16px,env(safe-area-inset-left,0px)) 24px;background:var(--mt-field);color:var(--mt-fg);font:15px/1.45 var(--mt-font)}
+.mt-dialog *{box-sizing:border-box}
+.mt-dialog::backdrop{background:rgba(0,0,0,.6)}
+.mt-dialog[open]{animation:mt-dlg .28s var(--mt-ease)}
+.mt-dialog__inner{max-width:560px;margin-inline:auto}
+.mt-dialog__title{margin:0 0 8px;font-size:30px;font-weight:300;line-height:1.1}
+.mt-dialog__body{margin:0 0 22px;font-size:16px;line-height:1.5;color:var(--mt-muted)}
+.mt-dialog__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@keyframes mt-dlg{from{opacity:0;transform:perspective(900px) rotateX(-40deg)}}
+
+/* ==========================================================================
+   10. lists, tables, app bar
+   ========================================================================== */
+.mt-list{list-style:none;margin:0;padding:0}
+.mt-list__item{display:block;padding:10px 0 12px;border-bottom:1px solid var(--mt-line);color:inherit;text-decoration:none}
+a.mt-list__item:hover .mt-list__title,button.mt-list__item:hover .mt-list__title{color:var(--mt-accent)}
+button.mt-list__item{width:100%;background:none;border-width:0 0 1px;text-align:left;font:inherit;cursor:pointer}
+.mt-list__title{display:block;font-size:22px;font-weight:300;line-height:1.2;transition:color .15s}
+.mt-list__sub{display:block;font-size:14px;color:var(--mt-muted)}
+
+.mt-table-wrap{overflow-x:auto}
+.mt-table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+.mt-table th{padding:0 16px 8px 0;font-size:13px;font-weight:400;letter-spacing:.05em;color:var(--mt-muted);white-space:nowrap}
+.mt-table td{padding:10px 16px 10px 0;vertical-align:top;border-top:1px solid var(--mt-line)}
+
+/* app bar: round icon buttons pinned to the bottom. add --static to keep it in the page flow */
+.mt-appbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;gap:28px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--mt-field)}
+.mt-appbar--static{position:static}
+
+/* ==========================================================================
+   11. animation utilities (stagger with style="--mt-i:3")
+   ========================================================================== */
+.mt-anim-slide{animation:mt-slide .5s var(--mt-ease) both;animation-delay:calc(var(--mt-i,0) * 65ms)}
+.mt-anim-pop{animation:mt-pop .34s var(--mt-ease) backwards;animation-delay:calc(var(--mt-i,0) * 45ms)}
+.mt-anim-turnstile{transform-origin:0 50%;animation:mt-turn .46s cubic-bezier(.15,.75,.2,1) both;animation-delay:calc(var(--mt-i,0) * 60ms)}
+.mt-pin{animation:mt-pin .4s var(--mt-ease) backwards}
+@keyframes mt-slide{from{transform:translateX(160px);opacity:0}to{transform:none;opacity:1}}
+@keyframes mt-pop{from{transform:scale(.82);opacity:0}}
+@keyframes mt-turn{from{transform:perspective(900px) rotateY(78deg);opacity:0}to{transform:perspective(900px) rotateY(0);opacity:1}}
+@keyframes mt-pin{from{transform:translateX(var(--dx,60px));opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .mt *,.mt *::before,.mt *::after,.mt-dialog,.mt-dialog *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}
+  .mt-tile--live .mt-tile__slide{animation:none!important}
+  .mt-dots>i,.mt-ring>i{animation:none!important;opacity:1}
+  .mt-dots>i:nth-child(2){left:14px}.mt-dots>i:nth-child(3){left:28px}
+  .mt-dots>i:nth-child(4){left:42px}.mt-dots>i:nth-child(5){left:56px}
+  .mt-ring>i:nth-child(2){transform:rotate(72deg)}.mt-ring>i:nth-child(3){transform:rotate(144deg)}
+  .mt-ring>i:nth-child(4){transform:rotate(216deg)}.mt-ring>i:nth-child(5){transform:rotate(288deg)}
+}

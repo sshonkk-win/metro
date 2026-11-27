@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>metro.css documentation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="metro.css">
+<script src="metro.js"></script>
+<style>
+  /* docs-only styles. none of this is part of the library */
+  .doc{padding-top:56px}
+  .doc>h2{margin-bottom:8px}
+  .doc>p{margin:0 0 14px}
+  .doc h3{margin:28px 0 6px;font-size:20px;font-weight:300;color:var(--mt-muted)}
+  .demo{border:1px solid var(--mt-line);padding:24px;margin-top:14px;display:flex;flex-direction:column;gap:20px}
+  .demo.row{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .code{position:relative;margin:0 0 20px;background:var(--mt-field)}
+  .code pre{margin:0;padding:16px 90px 16px 16px;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;text-transform:none}
+  .code .copy{position:absolute;right:8px;top:8px;z-index:1}
+  code{font:.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--mt-field);padding:1px 6px;text-transform:none}
+  .code code{background:none;padding:0;font-size:inherit}
+  .doc .mt-table code{white-space:nowrap}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .swatches .mt-tile{aspect-ratio:1}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:18px;font-size:13px;letter-spacing:.05em}
+  .top button{background:none;border:0;padding:0;font:inherit;color:var(--mt-muted);cursor:pointer;letter-spacing:inherit;text-transform:inherit}
+  .top button:hover{color:var(--mt-fg)}
+  .up{display:inline-block;margin-top:24px;font-size:13px;color:var(--mt-muted);text-decoration:none}
+  @media (max-width:600px){.demo{padding:12px;overflow-x:auto}}
+  footer{margin-top:64px;padding:18px 0 40px;border-top:1px solid var(--mt-line);color:var(--mt-muted);font-size:12px;letter-spacing:.03em}
+</style>
+</head>
+<body class="mt mt-lower">
+<div class="mt-container mt-container--narrow" id="top">
+
+<header>
+  <div class="top"><div><b>metro.css</b> <span class="mt-muted">/ documentation</span></div><button type="button" data-mt-theme-toggle="label">dark mode</button></div>
+  <h1 class="mt-display" style="margin-top:28px">metro<span class="mt-text-c mt-c-accent">.css</span></h1>
+  <p class="mt-subtitle" style="margin-top:10px">a windows-phone-style ui kit. flat colors, big light type, square corners, and motion that feels like a turnstile.</p>
+</header>
+
+<h2 class="mt-title" style="margin:36px 0 12px">jump to</h2>
+<nav class="mt-tiles" style="--mt-cols:4" aria-label="sections" id="toc"></nav>
+
+<!-- ========================================================== -->
+<section class="doc" id="start">
+  <h2 class="mt-title">1. get started</h2>
+  <p class="mt-body">copy <code>metro.css</code> into your project (and <code>metro.js</code> if you want the extras), link them, and add <code>class="mt"</code> to your <code>&lt;body&gt;</code>. that's it. every class starts with <code>mt-</code>, and nothing is styled outside an element that has <code>.mt</code> on it or inside it, so you can also use the library in just one corner of an existing site.</p>
+  <div class="code"><button class="mt-btn mt-btn--sm copy" type="button">copy</button><pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+  &lt;link rel="stylesheet" href="metro.css"&gt;
+  &lt;script src="metro.js"&gt;&lt;/script&gt;   &lt;!-- optional --&gt;
+&lt;/head&gt;
+&lt;body class="mt mt-lower"&gt;      &lt;!-- mt-lower = all lowercase, like windows phone --&gt;
+  &lt;div class="mt-container"&gt;
+    &lt;h1 class="mt-display"&gt;hello&lt;/h1&gt;
+    &lt;button class="mt-btn mt-btn--fill"&gt;press me&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+  <h3>the two optional ingredients</h3>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>thing</th><th>what it does</th></tr></thead><tbody>
+    <tr><td><code>.mt</code></td><td>turns the library on for this element and everything inside it. sets font, colors and box-sizing.</td></tr>
+    <tr><td><code>.mt-lower</code></td><td>makes text lowercase, as in the original design. typed text in inputs and <code>code</code> stays as is.</td></tr>
+    <tr><td><code>metro.js</code></td><td>not required. adds theme toggle, tabs, press tilt, sideways wheel scrolling, filled sliders and dialog helpers. see <a href="#js">the js section</a>.</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="theme">
+  <h2 class="mt-title">2. colors &amp; themes</h2>
+  <p class="mt-body">the look is controlled by css variables. light and dark are built in: by default the page follows the visitor's system setting.</p>
+  <h3>item colors</h3>
+  <p class="mt-body">put a <code>.mt-c-*</code> class on a tile, button, bar, alert, checkbox and so on to give it that color. text on top switches between white and black automatically.</p>
+  <div class="demo">
+    <div class="swatches">
+      <div class="mt-tile mt-tile--static mt-c-accent"><span class="mt-tile__name">accent</span></div>
+      <div class="mt-tile mt-tile--static mt-c-magenta"><span class="mt-tile__name">magenta</span></div>
+      <div class="mt-tile mt-tile--static mt-c-purple"><span class="mt-tile__name">purple</span></div>
+      <div class="mt-tile mt-tile--static mt-c-blue"><span class="mt-tile__name">blue</span></div>
+      <div class="mt-tile mt-tile--static mt-c-green"><span class="mt-tile__name">green</span></div>
+      <div class="mt-tile mt-tile--static mt-c-sky"><span class="mt-tile__name">sky</span></div>
+      <div class="mt-tile mt-tile--static mt-c-red"><span class="mt-tile__name">red</span></div>
+      <div class="mt-tile mt-tile--static mt-c-teal"><span class="mt-tile__name">teal</span></div>
+      <div class="mt-tile mt-tile--static mt-c-orange"><span class="mt-tile__name">orange</span></div>
+      <div class="mt-tile mt-tile--static mt-c-lime"><span class="mt-tile__name">lime</span></div>
+      <div class="mt-tile mt-tile--static mt-c-amber"><span class="mt-tile__name">amber</span></div>
+      <div class="mt-tile mt-tile--static mt-c-steel"><span class="mt-tile__name">steel</span></div>
+    </div>
+  </div>
+  <p class="mt-caption" style="margin-top:8px">classes: <code>mt-c-accent</code> <code>mt-c-magenta</code> <code>mt-c-purple</code> <code>mt-c-blue</code> <code>mt-c-green</code> <code>mt-c-sky</code> <code>mt-c-red</code> <code>mt-c-teal</code> <code>mt-c-orange</code> <code>mt-c-lime</code> <code>mt-c-amber</code> <code>mt-c-steel</code> <code>mt-c-gray</code></p>
+
+  <h3>change the accent color</h3>
+  <p class="mt-body">the accent is the blue used for focus rings, filled buttons and bars. change it for the whole site or for one section.</p>
+  <div class="code"><button class="mt-btn mt-btn--sm copy" type="button">copy</button><pre><code>/* whole site */
+:root { --mt-accent: #c4006a; --mt-on-accent: #fff; }
+
+/* one section only */
+&lt;section style="--mt-accent:#107c10; --mt-on-accent:#fff"&gt; ... &lt;/section&gt;</code></pre></div>
+
+  <h3>variables you can override</h3>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>variable</th><th>meaning</th></tr></thead><tbody>
+    <tr><td><code>--mt-bg</code> <code>--mt-fg</code></td><td>page background and text color</td></tr>
+    <tr><td><code>--mt-muted</code></td><td>quiet text (captions, hints)</td></tr>
+    <tr><td><code>--mt-line</code></td><td>borders and tracks</td></tr>
+    <tr><td><code>--mt-field</code></td><td>input and chip background</td></tr>
+    <tr><td><code>--mt-accent</code> <code>--mt-on-accent</code></td><td>accent color and the text color on top of it</td></tr>
+    <tr><td><code>--mt-font</code></td><td>font stack (default: segoe ui, falls back to open sans, then the system font)</td></tr>
+    <tr><td><code>--mt-gap</code></td><td>space between tiles (default 8px)</td></tr>
+    <tr><td><code>--mt-tile-size</code></td><td>edge of a 1x1 tile (default 120px). shrinks automatically on narrow screens</td></tr>
+  </tbody></table></div>
+
+  <h3>light, dark, or per section</h3>
+  <div class="demo">
+    <div class="mt-row">
+      <button class="mt-btn" type="button" onclick="Metro.setTheme('light')">light</button>
+      <button class="mt-btn" type="button" onclick="Metro.setTheme('dark')">dark</button>
+      <button class="mt-btn" type="button" onclick="Metro.setTheme('auto')">follow system</button>
+    </div>
+    <div class="mt-theme-dark" style="padding:16px"><p class="mt-body" style="margin:0 0 12px">this box is always dark, thanks to <code>.mt-theme-dark</code>.</p><button class="mt-btn mt-btn--fill" type="button">fill</button></div>
+  </div>
+  <div class="code"><button class="mt-btn mt-btn--sm copy" type="button">copy</button><pre><code>&lt;html data-mt-theme="dark"&gt;           &lt;!-- force dark for the page. "light" forces light --&gt;
+&lt;div class="mt-theme-dark"&gt; ... &lt;/div&gt;   &lt;!-- always dark, just here --&gt;
+&lt;div class="mt-theme-light"&gt; ... &lt;/div&gt;  &lt;!-- always light, just here --&gt;
+
+&lt;!-- with metro.js: a toggle that remembers the choice. "label" keeps its text up to date --&gt;
+&lt;button data-mt-theme-toggle="label"&gt;dark mode&lt;/button&gt;</code></pre></div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="type">
+  <h2 class="mt-title">3. typography</h2>
+  <p class="mt-body">light weights and big sizes do most of the work. use <code>mt-display</code> for a page's hero line and <code>mt-title</code> for section headings.</p>
+  <div class="demo" data-code>
+    <h1 class="mt-display">display text</h1>
+    <h2 class="mt-headline">headline text</h2>
+    <h3 class="mt-title" style="color:var(--mt-fg);font-size:30px;margin:0">title text</h3>
+    <p class="mt-subtitle">subtitle, quieter and lighter</p>
+    <p class="mt-body">body text is 16px with a comfortable line length. it never grows wider than about 62 characters, so paragraphs stay easy to read.</p>
+    <p class="mt-caption">caption, small and spaced out</p>
+    <p class="mt-body">inline: <span class="mt-muted">muted</span>, <span class="mt-text-c mt-c-magenta">colored with mt-text-c</span>.</p>
+  </div>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>class</th><th>use</th></tr></thead><tbody>
+    <tr><td><code>mt-display</code></td><td>hero text, 42–70px, fluid</td></tr>
+    <tr><td><code>mt-headline</code></td><td>big page title, 34–60px, fluid</td></tr>
+    <tr><td><code>mt-title</code></td><td>section heading, 30px</td></tr>
+    <tr><td><code>mt-subtitle</code></td><td>light grey line under a title, 22px</td></tr>
+    <tr><td><code>mt-body</code></td><td>paragraph text, 16px</td></tr>
+    <tr><td><code>mt-caption</code></td><td>small label text</td></tr>
+    <tr><td><code>mt-muted</code></td><td>grey text color</td></tr>
+    <tr><td><code>mt-text-c</code></td><td>text in the element's item color (add a <code>mt-c-*</code> class)</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="layout">
+  <h2 class="mt-title">4. layout</h2>
+  <p class="mt-body">small helpers for page structure, plus the panorama: groups that sit side by side and scroll sideways on wide screens, and stack on phones.</p>
+  <h3>container, stack, row, grid</h3>
+  <div class="demo" data-code>
+    <div class="mt-stack" style="--mt-space:10px">
+      <div class="mt-alert"><p>.mt-stack lines children up vertically with a gap</p></div>
+      <div class="mt-row"><span class="mt-chip">.mt-row</span><span class="mt-chip">lines things up</span><span class="mt-chip">horizontally</span><span class="mt-chip">and wraps</span></div>
+      <div class="mt-grid" style="--mt-min:140px;--mt-space:10px">
+        <div class="mt-alert">.mt-grid</div><div class="mt-alert">fills the width</div><div class="mt-alert">with equal columns</div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>class</th><th>what it does</th></tr></thead><tbody>
+    <tr><td><code>mt-container</code></td><td>side padding that respects phone notches. add <code>mt-container--narrow</code> for a 760px column</td></tr>
+    <tr><td><code>mt-stack</code> / <code>mt-row</code></td><td>flex column / flex row with a gap. set the gap with <code>--mt-space</code></td></tr>
+    <tr><td><code>mt-grid</code></td><td>responsive columns. minimum column width via <code>--mt-min</code> (default 240px)</td></tr>
+    <tr><td><code>mt-hr</code></td><td>thin divider line</td></tr>
+  </tbody></table></div>
+
+  <h3>panorama</h3>
+  <p class="mt-body">a <code>mt-panorama</code> holds several <code>mt-group</code>s. each group has a <code>mt-group__title</code> and its content (usually <code>mt-tiles</code>). on screens 900px and wider the groups sit in a row and scroll sideways; with <code>metro.js</code> the mouse wheel scrolls sideways too and group titles drift slightly slower than the tiles (parallax). scroll this box sideways to try it:</p>
+  <div class="demo" data-code>
+    <div class="mt-panorama">
+      <section class="mt-group">
+        <h2 class="mt-group__title">first</h2>
+        <div class="mt-tiles">
+          <a class="mt-tile mt-tile--medium mt-c-magenta" href="#"><span class="mt-tile__glyph">a</span><span class="mt-tile__name">apple</span></a>
+          <a class="mt-tile mt-tile--medium mt-c-blue" href="#"><span class="mt-tile__glyph">b</span><span class="mt-tile__name">banana</span></a>
+        </div>
+      </section>
+      <section class="mt-group mt-group--6">
+        <h2 class="mt-group__title">second (6 columns wide)</h2>
+        <div class="mt-tiles">
+          <a class="mt-tile mt-c-green" href="#"><span class="mt-tile__glyph">c</span></a>
+          <a class="mt-tile mt-c-teal" href="#"><span class="mt-tile__glyph">d</span></a>
+          <a class="mt-tile mt-c-orange" href="#"><span class="mt-tile__glyph">e</span></a>
+          <a class="mt-tile mt-c-purple" href="#"><span class="mt-tile__glyph">f</span></a>
+          <a class="mt-tile mt-c-red" href="#"><span class="mt-tile__glyph">g</span></a>
+          <a class="mt-tile mt-c-steel" href="#"><span class="mt-tile__glyph">h</span></a>
+        </div>
+      </section>
+      <section class="mt-group">
+        <h2 class="mt-group__title">third</h2>
+        <div class="mt-tiles">
+          <a class="mt-tile mt-tile--wide mt-c-amber" href="#"><span class="mt-tile__glyph">wide</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="mt-caption" style="margin-top:8px"><code>mt-group</code> is 4 tiles wide. <code>mt-group--2</code> and <code>mt-group--6</code> change that. a group needs the matching <code>--mt-cols</code> on its <code>mt-tiles</code> only if you use a custom number (set it on the group and the tiles inherit it).</p>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="tiles">
+  <h2 class="mt-title">5. tiles</h2>
+  <p class="mt-body">tiles are flat colored squares. use an <code>&lt;a&gt;</code> for a link or a <code>&lt;button&gt;</code> for an action. put them inside <code>mt-tiles</code>, which is a 4-column grid that packs them tightly (<code>--mt-cols</code> changes the column count).</p>
+  <h3>sizes</h3>
+  <div class="demo" data-code>
+    <div class="mt-tiles">
+      <a class="mt-tile mt-c-magenta" href="#"><span class="mt-tile__glyph">s</span><span class="mt-tile__name">small</span></a>
+      <a class="mt-tile mt-tile--half mt-c-blue" href="#"><span class="mt-tile__glyph" style="font-size:80px">half</span><span class="mt-tile__name">half (2x1)</span></a>
+      <a class="mt-tile mt-tile--medium mt-c-green" href="#"><span class="mt-tile__glyph">m</span><span class="mt-tile__name">medium (2x2)</span></a>
+      <a class="mt-tile mt-tile--strip mt-c-purple" href="#"><span class="mt-tile__name">strip (4x1)</span></a>
+      <a class="mt-tile mt-tile--wide mt-c-orange" href="#"><span class="mt-tile__glyph" style="font-size:100px">wide</span><span class="mt-tile__name">wide (4x2)</span></a>
+    </div>
+  </div>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>class</th><th>size</th></tr></thead><tbody>
+    <tr><td><code>mt-tile</code></td><td>small, 1x1</td></tr>
+    <tr><td><code>mt-tile--half</code></td><td>2x1</td></tr>
+    <tr><td><code>mt-tile--strip</code></td><td>4x1</td></tr>
+    <tr><td><code>mt-tile--medium</code></td><td>2x2</td></tr>
+    <tr><td><code>mt-tile--wide</code></td><td>4x2</td></tr>
+    <tr><td><code>mt-tile--large</code></td><td>4x4</td></tr>
+    <tr><td><code>mt-tile--square</code></td><td>for a tile placed outside <code>mt-tiles</code>. gives it a fixed square size</td></tr>
+    <tr><td><code>mt-tile--static</code></td><td>no hover frame and no press effect. use for tiles that hold a form or plain content</td></tr>
+  </tbody></table></div>
+
+  <h3>what goes inside a tile</h3>
+  <div class="demo" data-code>
+    <div class="mt-tiles">
+      <a class="mt-tile mt-tile--medium mt-c-teal" href="#">
+        <span class="mt-tile__count">3</span>
+        <span class="mt-tile__text">a short line of text in the top corner.</span>
+        <span class="mt-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></span>
+        <span class="mt-tile__name">mail</span>
+      </a>
+      <a class="mt-tile mt-tile--wide mt-tile--row mt-c-red" href="#">
+        <span class="mt-tile__glyph">r</span>
+        <span class="mt-tile__info"><b>row layout</b><span>big glyph on the left, text on the right</span></span>
+      </a>
+    </div>
+  </div>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>class</th><th>use</th></tr></thead><tbody>
+    <tr><td><code>mt-tile__glyph</code></td><td>big centered letters or symbol</td></tr>
+    <tr><td><code>mt-tile__icon</code></td><td>centered icon (an inline <code>&lt;svg&gt;</code> using <code>currentColor</code>)</td></tr>
+    <tr><td><code>mt-tile__name</code></td><td>label in the bottom-left corner</td></tr>
+    <tr><td><code>mt-tile__text</code></td><td>short text block at the top</td></tr>
+    <tr><td><code>mt-tile__count</code></td><td>number in the top-right corner (notification count)</td></tr>
+    <tr><td><code>mt-tile--row</code> + <code>mt-tile__info</code></td><td>horizontal layout for wide tiles</td></tr>
+  </tbody></table></div>
+
+  <h3>live tiles</h3>
+  <p class="mt-body">a live tile flips between two faces every few seconds and stops while you hover. give each tile a different <code>--mt-i</code> so they don't all flip at once.</p>
+  <div class="demo" data-code>
+    <div class="mt-tiles">
+      <a class="mt-tile mt-tile--medium mt-tile--live mt-c-magenta" href="#" style="--mt-i:0">
+        <span class="mt-tile__slide">
+          <span class="mt-tile__face"><span class="mt-tile__glyph">vlc</span><span class="mt-tile__name">media player</span></span>
+          <span class="mt-tile__face mt-tile__face--back"><span class="mt-tile__text">plays practically any video or audio file</span><span class="mt-tile__name">media player</span></span>
+        </span>
+      </a>
+      <a class="mt-tile mt-tile--medium mt-tile--live mt-c-green" href="#" style="--mt-i:1">
+        <span class="mt-tile__slide">
+          <span class="mt-tile__face"><span class="mt-tile__glyph">git</span><span class="mt-tile__name">version control</span></span>
+          <span class="mt-tile__face mt-tile__face--back"><span class="mt-tile__text">track changes and collaborate</span><span class="mt-tile__name">version control</span></span>
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <h3>a tile with a form inside</h3>
+  <div class="demo" data-code>
+    <div class="mt-tiles">
+      <form class="mt-tile mt-tile--strip mt-tile--static mt-c-gray mt-input-group" style="padding:0 10px;align-items:center;gap:8px" onsubmit="return false">
+        <input class="mt-input" type="search" placeholder="search" aria-label="search" style="background:#fff;color:#000">
+        <button class="mt-btn mt-btn--round" type="submit" aria-label="go" style="margin:0;color:#fff;border-color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="pivot">
+  <h2 class="mt-title">6. pivot &amp; tabs</h2>
+  <p class="mt-body">a pivot is a row of huge light words where the current one is solid and the rest are faded. use it as a page title for navigation (links), or as tabs (buttons). <code>mt-pivot--sub</code> is the smaller version.</p>
+  <h3>as navigation</h3>
+  <div class="demo" data-code>
+    <nav class="mt-pivot" aria-label="demo">
+      <a href="#pivot" aria-current="page">home</a>
+      <a href="#pivot">browse</a>
+      <a href="#pivot">about</a>
+    </nav>
+  </div>
+  <p class="mt-caption" style="margin-top:8px">the active item is the one with <code>aria-current="page"</code> (or <code>aria-selected="true"</code> or the class <code>is-active</code>).</p>
+  <h3>as tabs (needs metro.js)</h3>
+  <p class="mt-body">wrap the pivot and its panels in an element with <code>data-mt-tabs</code>. each tab points to its panel with <code>aria-controls</code>. panels slide in from the side, and arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between tabs.</p>
+  <div class="demo" data-code>
+    <div data-mt-tabs>
+      <div class="mt-pivot mt-pivot--sub" role="tablist">
+        <button role="tab" id="t-over" aria-controls="p-over" aria-selected="true">overview</button>
+        <button role="tab" id="t-det" aria-controls="p-det" aria-selected="false">details</button>
+        <button role="tab" id="t-sim" aria-controls="p-sim" aria-selected="false">similar</button>
+      </div>
+      <div role="tabpanel" id="p-over" aria-labelledby="t-over"><p class="mt-body">the overview panel is visible first.</p></div>
+      <div role="tabpanel" id="p-det" aria-labelledby="t-det" hidden><p class="mt-body">details live here. the other panels are hidden with the <code>hidden</code> attribute.</p></div>
+      <div role="tabpanel" id="p-sim" aria-labelledby="t-sim" hidden><p class="mt-body">and similar items here.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="buttons">
+  <h2 class="mt-title">7. buttons</h2>
+  <p class="mt-body">a plain <code>mt-btn</code> is a square outline: it dims-fills on hover and inverts when pressed. add modifiers to change how it looks. use <code>&lt;button&gt;</code> for actions and <code>&lt;a class="mt-btn"&gt;</code> for links.</p>
+  <h3>styles</h3>
+  <div class="demo row" data-code>
+    <button class="mt-btn" type="button">outline</button>
+    <button class="mt-btn mt-btn--fill" type="button">filled</button>
+    <button class="mt-btn mt-btn--flat" type="button">flat</button>
+    <button class="mt-btn mt-btn--link" type="button">link style</button>
+    <button class="mt-btn" type="button" disabled>disabled</button>
+  </div>
+  <h3>colors</h3>
+  <p class="mt-body">filled buttons use the accent. add any <code>mt-c-*</code> color class to change it.</p>
+  <div class="demo row" data-code>
+    <button class="mt-btn mt-btn--fill mt-c-magenta" type="button">magenta</button>
+    <button class="mt-btn mt-btn--fill mt-c-green" type="button">green</button>
+    <button class="mt-btn mt-btn--fill mt-c-orange" type="button">orange</button>
+    <button class="mt-btn mt-btn--fill mt-c-lime" type="button">lime</button>
+    <button class="mt-btn mt-btn--fill mt-c-red" type="button">red</button>
+  </div>
+  <h3>sizes and shapes</h3>
+  <div class="demo row" data-code>
+    <button class="mt-btn mt-btn--sm" type="button">small</button>
+    <button class="mt-btn" type="button">normal</button>
+    <button class="mt-btn mt-btn--lg" type="button">large</button>
+    <button class="mt-btn mt-btn--round" type="button" aria-label="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="mt-btn mt-btn--round mt-btn--lg mt-btn--fill" type="button" aria-label="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></button>
+  </div>
+  <h3>block, stacked caption, with an icon, grouped</h3>
+  <div class="demo" data-code>
+    <button class="mt-btn mt-btn--fill mt-btn--block" type="button">full width</button>
+    <div><a class="mt-btn mt-btn--fill mt-btn--stack mt-c-green" href="#">download, it's free<small>from example.org</small></a></div>
+    <div><button class="mt-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>save</button></div>
+    <div class="mt-btn-group"><button class="mt-btn mt-btn--fill" type="button">ok</button><button class="mt-btn" type="button">cancel</button></div>
+  </div>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>class</th><th>what it does</th></tr></thead><tbody>
+    <tr><td><code>mt-btn</code></td><td>the base outline button (required)</td></tr>
+    <tr><td><code>mt-btn--fill</code></td><td>solid color, accent by default. combine with <code>mt-c-*</code></td></tr>
+    <tr><td><code>mt-btn--flat</code></td><td>grey background without a border</td></tr>
+    <tr><td><code>mt-btn--link</code></td><td>looks like a text link</td></tr>
+    <tr><td><code>mt-btn--sm</code> / <code>mt-btn--lg</code></td><td>smaller / bigger</td></tr>
+    <tr><td><code>mt-btn--round</code></td><td>circle for a single icon. always add an <code>aria-label</code></td></tr>
+    <tr><td><code>mt-btn--block</code></td><td>stretches to the full width of its container</td></tr>
+    <tr><td><code>mt-btn--stack</code></td><td>big label with a small <code>&lt;small&gt;</code> caption underneath</td></tr>
+    <tr><td><code>mt-btn-group</code></td><td>wrapper that spaces buttons evenly</td></tr>
+    <tr><td><code>disabled</code> attribute</td><td>dims the button and blocks clicks. on a link use <code>aria-disabled="true"</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="forms">
+  <h2 class="mt-title">8. form controls</h2>
+  <p class="mt-body">inputs are grey boxes that get an accent border when focused. wrap a control with its label in <code>mt-field</code> to get consistent spacing, and always connect each label to its control (<code>for</code> and <code>id</code>).</p>
+  <h3>text input, textarea, select</h3>
+  <div class="demo" data-code>
+    <div class="mt-field"><label class="mt-label" for="f-name">name</label><input class="mt-input" id="f-name" type="text" placeholder="type here"><span class="mt-help">this is a help line</span></div>
+    <div class="mt-field"><label class="mt-label" for="f-mail">email</label><input class="mt-input" id="f-mail" type="email" value="nope" aria-invalid="true" aria-describedby="f-mail-e"><span class="mt-error" id="f-mail-e">that doesn't look like an email address</span></div>
+    <div class="mt-field"><label class="mt-label" for="f-sel">country</label><select class="mt-select" id="f-sel"><option>poland</option><option>germany</option><option>czechia</option></select></div>
+    <div class="mt-field"><label class="mt-label" for="f-msg">message</label><textarea class="mt-textarea" id="f-msg" placeholder="say something"></textarea></div>
+    <input class="mt-input mt-input--outline" type="text" placeholder="outline style" aria-label="outline example">
+    <input class="mt-input mt-input--lg" type="search" placeholder="large search" aria-label="large search">
+    <input class="mt-input" type="text" value="disabled" disabled aria-label="disabled example">
+  </div>
+  <h3>input with a button</h3>
+  <div class="demo" data-code>
+    <form class="mt-input-group" onsubmit="return false">
+      <input class="mt-input" type="search" placeholder="search" aria-label="search">
+      <button class="mt-btn mt-btn--fill" type="submit" aria-label="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    </form>
+  </div>
+  <h3>checkbox and radio</h3>
+  <div class="demo" data-code>
+    <div class="mt-row" style="gap:24px">
+      <label class="mt-check"><input type="checkbox" checked><span>subscribe</span></label>
+      <label class="mt-check mt-c-green"><input type="checkbox" checked><span>green</span></label>
+      <label class="mt-check"><input type="checkbox"><span>unchecked</span></label>
+      <label class="mt-check"><input type="checkbox" disabled><span>disabled</span></label>
+    </div>
+    <div class="mt-row" style="gap:24px">
+      <label class="mt-check"><input type="radio" name="plan" checked><span>free</span></label>
+      <label class="mt-check"><input type="radio" name="plan"><span>also free</span></label>
+      <label class="mt-check mt-c-magenta"><input type="radio" name="plan"><span>magenta</span></label>
+    </div>
+  </div>
+  <h3>toggle switch</h3>
+  <p class="mt-body">the on/off words come from css variables, so you can translate them or change them to anything.</p>
+  <div class="demo" data-code>
+    <label class="mt-toggle"><input type="checkbox" checked><span class="mt-toggle__text"></span></label>
+    <label class="mt-toggle mt-c-green"><input type="checkbox"><span class="mt-toggle__text" style="--mt-on-text:'yes';--mt-off-text:'no'"></span></label>
+    <label class="mt-toggle"><input type="checkbox" disabled><span class="mt-toggle__text"></span></label>
+  </div>
+  <h3>slider</h3>
+  <p class="mt-body">the filled part of the track is updated by <code>metro.js</code>. without it the slider still works, the track just stays one color.</p>
+  <div class="demo" data-code>
+    <div class="mt-field"><label class="mt-label" for="f-vol">volume</label><input class="mt-range" id="f-vol" type="range" min="0" max="100" value="40"></div>
+    <div class="mt-field mt-c-magenta"><label class="mt-label" for="f-vol2">magenta</label><input class="mt-range" id="f-vol2" type="range" min="0" max="100" value="70"></div>
+  </div>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>class</th><th>what it does</th></tr></thead><tbody>
+    <tr><td><code>mt-field</code> <code>mt-label</code> <code>mt-help</code> <code>mt-error</code></td><td>wrapper, small label, hint line, error line</td></tr>
+    <tr><td><code>mt-input</code> <code>mt-textarea</code> <code>mt-select</code></td><td>the controls. add <code>--lg</code> for a bigger one (inputs) or <code>--outline</code> for a see-through one</td></tr>
+    <tr><td><code>aria-invalid="true"</code></td><td>red border. also good for screen readers. connect the message with <code>aria-describedby</code></td></tr>
+    <tr><td><code>mt-input-group</code></td><td>input and button on one line</td></tr>
+    <tr><td><code>mt-check</code></td><td>label wrapping a checkbox or radio plus a <code>&lt;span&gt;</code> with the text</td></tr>
+    <tr><td><code>mt-toggle</code> + <code>mt-toggle__text</code></td><td>on/off switch. words via <code>--mt-on-text</code> and <code>--mt-off-text</code></td></tr>
+    <tr><td><code>mt-range</code></td><td>slider</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="progress">
+  <h2 class="mt-title">9. progress &amp; loading</h2>
+  <h3>progress bar (you know how far along it is)</h3>
+  <p class="mt-body">set <code>--mt-value</code> to a number from 0 to 100. change it in css or with javascript and the bar animates to the new width. also set <code>aria-valuenow</code>.</p>
+  <div class="demo" data-code>
+    <div class="mt-progress" style="--mt-value:65" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" aria-label="upload"><div class="mt-progress__bar"></div></div>
+    <div class="mt-progress mt-progress--thick mt-c-green" style="--mt-value:30" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" aria-label="thick"><div class="mt-progress__bar"></div></div>
+    <div class="mt-row"><button class="mt-btn mt-btn--sm" type="button" onclick="var p=this.closest('.demo').querySelector('.mt-progress');var v=Math.min(100,(+p.style.getPropertyValue('--mt-value')||0)+20);if(p.style.getPropertyValue('--mt-value')>=100)v=0;p.style.setProperty('--mt-value',v);p.setAttribute('aria-valuenow',v)">try it: +20%</button></div>
+  </div>
+  <h3>dots (you don't know how long it will take)</h3>
+  <p class="mt-body">the classic row of little squares racing across the screen. you need exactly five <code>&lt;i&gt;</code> elements. add <code>role="progressbar"</code> without a value and an <code>aria-label</code>.</p>
+  <div class="demo" data-code>
+    <div class="mt-dots" role="progressbar" aria-label="loading"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mt-dots mt-c-magenta" role="progressbar" aria-label="loading"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <h3>ring</h3>
+  <div class="demo row" style="gap:32px" data-code>
+    <div class="mt-ring mt-ring--sm" role="progressbar" aria-label="loading"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mt-ring" role="progressbar" aria-label="loading"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mt-ring mt-ring--lg mt-c-green" role="progressbar" aria-label="loading"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mt-ring" style="--mt-ring:90px" role="progressbar" aria-label="loading"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>class</th><th>what it does</th></tr></thead><tbody>
+    <tr><td><code>mt-progress</code> + <code>mt-progress__bar</code></td><td>determinate bar. value from <code>--mt-value</code> (0–100). <code>mt-progress--thick</code> for a chunky one</td></tr>
+    <tr><td><code>mt-dots</code></td><td>endless dots across the full width (five <code>&lt;i&gt;</code> children)</td></tr>
+    <tr><td><code>mt-ring</code></td><td>endless spinner (five <code>&lt;i&gt;</code> children). sizes <code>--sm</code>, <code>--lg</code> or any size via <code>--mt-ring</code></td></tr>
+  </tbody></table></div>
+  <p class="mt-caption" style="margin-top:8px">if the visitor prefers reduced motion, the dots and ring stop moving and show a static row instead.</p>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="feedback">
+  <h2 class="mt-title">10. chips, alerts &amp; dialogs</h2>
+  <h3>chips</h3>
+  <div class="demo" data-code>
+    <div>
+      <span class="mt-chip">plain</span>
+      <span class="mt-chip mt-chip--fill">accent</span>
+      <span class="mt-chip mt-chip--fill mt-c-magenta">magenta</span>
+      <a class="mt-chip" href="#feedback">a link chip</a>
+    </div>
+  </div>
+  <h3>alerts</h3>
+  <p class="mt-body">a grey box with a thick colored edge. pick the color with <code>mt-c-*</code>. use <code>role="alert"</code> for things that need immediate attention.</p>
+  <div class="demo" data-code>
+    <div class="mt-alert"><span class="mt-alert__title">heads up</span><p>this is the default alert, in the accent color.</p></div>
+    <div class="mt-alert mt-c-green"><span class="mt-alert__title">saved</span><p>your changes are stored.</p></div>
+    <div class="mt-alert mt-c-red" role="alert"><span class="mt-alert__title">something went wrong</span><p>we couldn't reach the server. try again in a minute.</p></div>
+  </div>
+  <h3>message dialog</h3>
+  <p class="mt-body">a dialog is a native <code>&lt;dialog&gt;</code> element drawn as a band across the whole screen. it needs <code>metro.js</code> for the open/close helpers (or call <code>dialog.showModal()</code> yourself). clicking the dark area, pressing <kbd>Esc</kbd> or any <code>data-mt-close</code> button closes it.</p>
+  <div class="demo" data-code>
+    <button class="mt-btn" type="button" data-mt-open="#demo-dialog">open dialog</button>
+    <dialog class="mt-dialog" id="demo-dialog" aria-labelledby="demo-dialog-t">
+      <div class="mt-dialog__inner">
+        <h2 class="mt-dialog__title" id="demo-dialog-t">delete this file?</h2>
+        <p class="mt-dialog__body">you can't undo this. the file will be gone for good.</p>
+        <div class="mt-dialog__actions">
+          <button class="mt-btn mt-btn--fill" type="button" data-mt-close="ok">delete</button>
+          <button class="mt-btn" type="button" data-mt-close="cancel">cancel</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+  <p class="mt-caption" style="margin-top:8px">to find out which button was used, listen for <code>close</code> and read <code>dialog.returnValue</code> (it holds the text from <code>data-mt-close</code>).</p>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="lists">
+  <h2 class="mt-title">11. lists, tables &amp; app bar</h2>
+  <h3>list</h3>
+  <p class="mt-body">large light titles with a quiet line underneath. make the items links (<code>&lt;a&gt;</code>) or buttons and the title turns accent-colored on hover.</p>
+  <div class="demo" data-code>
+    <ul class="mt-list">
+      <li><a class="mt-list__item" href="#lists"><span class="mt-list__title">first message</span><span class="mt-list__sub">today, 09:12</span></a></li>
+      <li><a class="mt-list__item" href="#lists"><span class="mt-list__title">second message</span><span class="mt-list__sub">yesterday</span></a></li>
+      <li><a class="mt-list__item" href="#lists"><span class="mt-list__title">third message</span><span class="mt-list__sub">last week</span></a></li>
+    </ul>
+  </div>
+  <h3>table</h3>
+  <p class="mt-body">wrap a wide table in <code>mt-table-wrap</code> so it scrolls sideways on phones instead of breaking the page.</p>
+  <div class="demo" data-code>
+    <div class="mt-table-wrap"><table class="mt-table">
+      <thead><tr><th>app</th><th>license</th><th>price</th></tr></thead>
+      <tbody>
+        <tr><td>blender</td><td>gpl</td><td>free</td></tr>
+        <tr><td>krita</td><td>gpl v3</td><td>free</td></tr>
+        <tr><td>godot</td><td>mit</td><td>free</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <h3>app bar</h3>
+  <p class="mt-body">a bar of round icon buttons pinned to the bottom of the screen. in this page it is shown in the normal flow (<code>mt-appbar--static</code>); leave that class out to pin it. if you pin it, add some bottom padding to your page so it doesn't cover content.</p>
+  <div class="demo" data-code>
+    <div class="mt-appbar mt-appbar--static">
+      <button class="mt-btn mt-btn--round" type="button" aria-label="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="mt-btn mt-btn--round" type="button" aria-label="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></button>
+      <button class="mt-btn mt-btn--round" type="button" aria-label="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="motion">
+  <h2 class="mt-title">12. motion</h2>
+  <p class="mt-body">three entrance animations you can put on any element. set <code>--mt-i</code> to 0, 1, 2, … to make items arrive one after another. reload the page (or press the button) to see them again. everything is turned off automatically for visitors who prefer reduced motion.</p>
+  <div class="demo" id="motion-demo" data-code>
+    <div class="mt-tiles">
+      <div class="mt-tile mt-tile--static mt-c-magenta mt-anim-turnstile" style="--mt-i:0"><span class="mt-tile__name">turnstile</span></div>
+      <div class="mt-tile mt-tile--static mt-c-blue mt-anim-turnstile" style="--mt-i:1"><span class="mt-tile__name">turnstile</span></div>
+      <div class="mt-tile mt-tile--static mt-c-green mt-anim-pop" style="--mt-i:2"><span class="mt-tile__name">pop</span></div>
+      <div class="mt-tile mt-tile--static mt-c-orange mt-anim-pop" style="--mt-i:3"><span class="mt-tile__name">pop</span></div>
+      <div class="mt-tile mt-tile--static mt-tile--strip mt-c-purple mt-anim-slide" style="--mt-i:4"><span class="mt-tile__name">slide</span></div>
+    </div>
+  </div>
+  <div class="mt-row" style="margin-bottom:20px"><button class="mt-btn mt-btn--sm" type="button" id="replay">replay</button></div>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>class</th><th>what it does</th></tr></thead><tbody>
+    <tr><td><code>mt-anim-turnstile</code></td><td>swings in around its left edge, like a turnstile</td></tr>
+    <tr><td><code>mt-anim-pop</code></td><td>grows in from a slightly smaller size</td></tr>
+    <tr><td><code>mt-anim-slide</code></td><td>slides in from the right (good for page content)</td></tr>
+    <tr><td><code>mt-pin</code></td><td>quick slide for swapping a panel. start side from <code>--dx</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ========================================================== -->
+<section class="doc" id="js">
+  <h2 class="mt-title">13. javascript (optional)</h2>
+  <p class="mt-body"><code>metro.js</code> adds behavior through <code>data-</code> attributes. it has no dependencies and works for content you add later. the library also works with no javascript; you lose only the items marked below.</p>
+  <div class="mt-table-wrap"><table class="mt-table"><thead><tr><th>feature</th><th>how to use</th><th>without js</th></tr></thead><tbody>
+    <tr><td>theme toggle</td><td><code>data-mt-theme-toggle</code> on a button. add the value <code>label</code> to keep its text updated</td><td>follows the system theme</td></tr>
+    <tr><td>tabs</td><td><code>data-mt-tabs</code> wrapper with <code>role="tab"</code> / <code>role="tabpanel"</code></td><td>no tab switching</td></tr>
+    <tr><td>dialogs</td><td><code>data-mt-open="#id"</code> on a button; <code>data-mt-close</code> inside the dialog; click outside closes</td><td>call <code>showModal()</code> yourself</td></tr>
+    <tr><td>slider fill</td><td>automatic for every <code>mt-range</code></td><td>track is a single color</td></tr>
+    <tr><td>press tilt</td><td>automatic on every <code>mt-tile</code> (not <code>--static</code>)</td><td>tiles just shrink slightly</td></tr>
+    <tr><td>sideways wheel, parallax</td><td>automatic on <code>mt-panorama</code> on wide screens</td><td>use the scrollbar</td></tr>
+  </tbody></table></div>
+  <h3>the Metro object</h3>
+  <div class="code"><button class="mt-btn mt-btn--sm copy" type="button">copy</button><pre><code>Metro.setTheme('dark');     // 'light' | 'dark' | 'auto'. light and dark are remembered in localStorage
+Metro.toggleTheme();        // switch between light and dark
+Metro.isDark();             // true when dark is showing right now
+Metro.init(element);        // call after inserting new markup (panoramas, sliders) with javascript</code></pre></div>
+  <h3>accessibility notes</h3>
+  <div class="mt-table-wrap"><table class="mt-table"><tbody>
+    <tr><td>focus</td><td>every control shows a thick focus outline when used with the keyboard.</td></tr>
+    <tr><td>names</td><td>round and icon-only buttons need an <code>aria-label</code>. inputs need a <code>&lt;label&gt;</code>.</td></tr>
+    <tr><td>contrast</td><td>text on <code>lime</code> and <code>amber</code> is black, the rest is white. the muted grey is designed for captions, not for important content.</td></tr>
+    <tr><td>motion</td><td><code>prefers-reduced-motion</code> turns off the flipping, sliding and spinning.</td></tr>
+  </tbody></table></div>
+  <p><a class="up" href="#top">↑ back to top</a></p>
+</section>
+
+<footer>metro.css 1.0.0. pure css, mit-style do-what-you-like. the metro look is inspired by windows phone; this project isn't affiliated with microsoft.</footer>
+</div>
+
+<script>
+/* docs-only: builds the table of contents, shows each demo's source and wires the copy buttons.
+   this runs BEFORE metro.js initialises, so the code shown is the clean markup you would copy. */
+(function(){
+  var esc = function(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  function dedent(t){
+    var lines = t.replace(/\t/g,'  ').split('\n');
+    while(lines.length && !lines[0].trim()) lines.shift();
+    while(lines.length && !lines[lines.length-1].trim()) lines.pop();
+    var min = Infinity;
+    lines.forEach(function(l){ if(l.trim()){ var m = l.match(/^ */)[0].length; if(m<min) min=m; } });
+    return lines.map(function(l){ return l.slice(min===Infinity?0:min); }).join('\n');
+  }
+  document.querySelectorAll('.demo[data-code]').forEach(function(d){
+    var src = dedent(d.innerHTML).replace(/=""/g,'');
+    var box = document.createElement('div');
+    box.className = 'code';
+    box.innerHTML = '<button class="mt-btn mt-btn--sm copy" type="button">copy</button><pre><code></code></pre>';
+    box.querySelector('code').textContent = src;
+    d.parentNode.insertBefore(box, d.nextSibling);
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.copy'); if(!b) return;
+    var text = b.parentNode.querySelector('code').textContent;
+    var done = function(){ b.textContent = 'copied'; setTimeout(function(){ b.textContent = 'copy'; }, 1400); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function(){});
+    else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(_){} ta.remove(); }
+  });
+  var toc = [['start','get started','go','blue'],['theme','colors & themes','col','magenta'],['type','typography','Aa','purple'],['layout','layout','lay','teal'],
+    ['tiles','tiles','til','green'],['pivot','pivot & tabs','piv','sky'],['buttons','buttons','btn','orange'],['forms','form controls','in','red'],
+    ['progress','progress & loading','...','steel'],['feedback','chips, alerts, dialogs','!','magenta'],['lists','lists, tables, app bar','lst','teal'],['motion','motion','mo','purple'],['js','javascript','js','blue']];
+  document.getElementById('toc').innerHTML = toc.map(function(t,i){
+    return '<a class="mt-tile mt-c-'+t[3]+' mt-anim-turnstile" style="--mt-i:'+i+'" href="#'+t[0]+'"><span class="mt-tile__glyph" style="font-size:48px">'+esc(t[2])+'</span><span class="mt-tile__name">'+esc(t[1])+'</span></a>';
+  }).join('');
+  /* replay button for the motion demo */
+  var rp = document.getElementById('replay');
+  if(rp) rp.addEventListener('click', function(){
+    var els = document.querySelectorAll('#motion-demo .mt-tile');
+    els.forEach(function(el){ el.style.animation='none'; }); void document.body.offsetWidth; els.forEach(function(el){ el.style.animation=''; });
+  });
+})();
+</script>
+</body>
+</html>
